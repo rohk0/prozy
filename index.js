@@ -111,14 +111,26 @@ function handleRequest(clientReq, clientRes) {
   // Choose http or https
   const transport = parsed.protocol === "https:" ? https : http;
 
+  // Clean headers - remove ones that cause issues when proxying
+  const forwardHeaders = {};
+  for (const [key, val] of Object.entries(clientReq.headers)) {
+    const lower = key.toLowerCase();
+    if (!["host", "connection", "accept-encoding", "content-length"].includes(lower)) {
+      forwardHeaders[key] = val;
+    }
+  }
+
   const options = {
     hostname: parsed.hostname,
     port: parsed.port || (parsed.protocol === "https:" ? 443 : 80),
     path: parsed.pathname + parsed.search,
     method: method,
+    rejectUnauthorized: false,
     headers: {
-      ...clientReq.headers,
+      ...forwardHeaders,
       host: parsed.host,
+      "User-Agent": "Mozilla/5.0 (compatible; Prozy/1.0)",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     },
   };
 
