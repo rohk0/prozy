@@ -60,17 +60,17 @@ function handleRequest(clientReq, clientRes) {
     return;
   }
 
-  const targetUrl = clientReq.url;
+  const targetUrl = clientReq.url.replace(/^\/+/, "");
 
   // Health check endpoint
-  if (targetUrl === "/health") {
+  if (targetUrl === "health") {
     clientRes.writeHead(200, { ...CORS_HEADERS, "Content-Type": "application/json" });
     clientRes.end(JSON.stringify({ status: "ok", cached: cache.size }));
     return;
   }
 
   // Cache stats endpoint
-  if (targetUrl === "/stats") {
+  if (targetUrl === "stats") {
     const entries = [];
     for (const [key, val] of cache) {
       const age = Math.round((Date.now() - val.timestamp) / 1000);
